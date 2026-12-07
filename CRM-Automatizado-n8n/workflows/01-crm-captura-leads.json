@@ -1,0 +1,445 @@
+{
+  "name": "CRM - Captura de leads",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-captura-leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "name": "Webhook",
+      "id": "ff180962-08bf-4f29-83d8-5c819a29c739"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_CON_ID_DE_TU_GOOGLE_SHEET",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REEMPLAZAR_CON_ID_O_NOMBRE_DE_PESTANA",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $json.body.nombre }}",
+            "telefono": "={{ $json.body.telefono }}",
+            "consulta": "={{ $json.body.consulta }}",
+            "fecha": "={{$now}}",
+            "email": "={{ $json.body.email }}",
+            "estado": "nuevo",
+            "recordatorio_enviado": "no"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_enviado",
+              "displayName": "recordatorio_enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        -416
+      ],
+      "name": "Append row in sheet",
+      "onError": "continueErrorOutput",
+      "id": "144251b9-61ac-4c61-bad6-65352edd6841"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.nombre }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "1ea67b26-021b-43d3-b165-5fd32d3aa1c5"
+            },
+            {
+              "leftValue": "={{ $json.body.telefono }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "2ca36525-7809-4760-a53f-5d9ab4116f72"
+            },
+            {
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "3dc0c41f-b6ee-4c81-a9ca-920a97b06e41"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        240,
+        0
+      ],
+      "name": "If",
+      "id": "1ded4ff0-c36d-478c-ad1d-9842098128fb"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "estado",
+              "value": "Rechazado",
+              "type": "string",
+              "id": "0d3a4d8f-b455-428c-98e4-67eed51cae7a"
+            },
+            {
+              "name": "mensaje",
+              "value": "Faltan datos obligatorios: nombre,telefono o email",
+              "type": "string",
+              "id": "6b754b65-b136-433b-96a3-b4219a9bf304"
+            },
+            {
+              "name": "fecha",
+              "value": "={{$now}}",
+              "type": "string",
+              "id": "187d1eca-dce8-4439-96fc-234797ede384"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        96
+      ],
+      "name": "Edit Fields",
+      "id": "222441b9-3ff2-44f4-91c0-c9da987946f0"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"estado\": \"registrado\",\n  \"mensaje\": \"Cliente guardado correctamente\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1312,
+        -448
+      ],
+      "name": "Respond to Webhook",
+      "id": "06a9d6d5-13e9-4294-a045-70dff875fb95"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  estado: $json.estado,\n  mensaje: $json.mensaje,\n  fecha: $json.fecha\n} }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        992,
+        112
+      ],
+      "name": "Respond to Webhook1",
+      "id": "77998fa5-58c4-42dc-8819-5ddd03c89efb"
+    },
+    {
+      "parameters": {
+        "chatId": "REEMPLAZAR_CON_TU_CHAT_ID",
+        "text": "={{   \"🆕 NUEVO CLIENTE REGISTRADO\\n\\n\" +   \"👤 Nombre: \" + $('Webhook').item.json.body.nombre + \"\\n\" +   \"📞 Teléfono: \" + $('Webhook').item.json.body.telefono + \"\\n\" +   \"📧 Email: \" + $('Webhook').item.json.body.email + \"\\n\" +   \"💬 Consulta: \" + ($('Webhook').item.json.body.consulta || \"Sin consulta\") + \"\\n\" +   \"📅 Fecha: \" + $now.toFormat('dd/MM/yyyy HH:mm') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        -432
+      ],
+      "name": "Send a text message",
+      "onError": "continueErrorOutput",
+      "id": "4571683a-c1e2-4a8f-9555-8fb7ab5b77c9"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "estado",
+              "value": "error",
+              "type": "string",
+              "id": "006ae598-aaf0-40f6-9ba0-75869e43f47d"
+            },
+            {
+              "name": "mensaje",
+              "value": "No se pudo registrar el cliente. Intentelo de nuevo. ",
+              "type": "string",
+              "id": "be412ce2-135a-4056-87e8-38b43bec758a"
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $now }}",
+              "type": "string",
+              "id": "b191431b-135e-4537-979f-a4905da194d7"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        -224
+      ],
+      "name": "Edit Fields1",
+      "id": "01de67e6-7574-46dc-aaf3-b80e7c4708df"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  estado: $json.estado,\n  mensaje: $json.mensaje,\n  fecha: $json.fecha\n} }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        976,
+        -80
+      ],
+      "name": "Respond to Webhook2",
+      "id": "8a45e837-533d-40a0-9ed5-2e8851ae29be"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  {\n    estado: \"registrado\",\n    mensaje: \"El cliente fue guardado correctamente, pero no se pudo enviar la notificación por Telegram.\",\n    notificacion: \"fallida\",\n    fecha: $now\n  }\n}}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        976,
+        -304
+      ],
+      "name": "Respond to Webhook3",
+      "id": "3aec6ac1-42a9-49b4-ac4c-c12a2a17d289"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook2": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "tags": []
+}
